@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convince Me – Fake Chat Simulator</title>
+<style>
+:root{--bg:#050816;--panel:rgba(16,20,48,.82);--tx:#e8ecff;--mut:#8f98c8;--ac:#7c5cff;--ac2:#27d3ff;--bad:#ff5c7a;--ok:#3ddc97;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050816}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#stars{position:fixed;inset:0;z-index:0}
+main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--panel);border:1px solid rgba(124,92,255,.35);border-radius:18px;padding:22px;backdrop-filter:blur(8px);box-shadow:0 0 40px rgba(124,92,255,.15)}
+h1{font-size:clamp(28px,6vw,48px);margin:0 0 8px;background:linear-gradient(90deg,var(--ac2),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{color:var(--mut);line-height:1.6}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #3a4180;background:#0b1030;color:var(--tx);font-size:16px;margin:6px 0}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--ac),#4d7cff)}
+button.g{background:transparent;border:1px solid #3a4180;color:var(--tx)}button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.lv button{padding:18px 10px;text-align:center;background:#0f1540;border:1px solid #3a4180}.lv button.on{border-color:var(--ac2);box-shadow:0 0 14px rgba(39,211,255,.35)}
+#chat,.chatbox{height:min(46vh,380px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#070b25;border-radius:14px;border:1px solid #232a63}
+.m{max-width:80%;padding:10px 13px;border-radius:14px;line-height:1.45;font-size:15px;word-wrap:break-word}
+.b{background:#1b2260;align-self:flex-start}.u{background:linear-gradient(90deg,var(--ac),#4d7cff);align-self:flex-end}.s{align-self:center;color:var(--mut);font-size:13px}
+.b small{display:block;color:var(--ac2);font-weight:700;margin-bottom:2px}
+.meter{height:10px;background:#1a2050;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bad),#ffd24d,var(--ok));transition:width .5s}
+.hide{display:none}.err{color:var(--bad);font-size:14px;min-height:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #232a63;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto;max-height:55vh;overflow-y:auto}
+html,body{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Creepster","Space Grotesk",system-ui,sans-serif;letter-spacing:1.5px;font-weight:400}
+h1{background:linear-gradient(90deg,#ff2e63,#a855f7,#27d3ff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:gl 4s infinite}
+@keyframes gl{0%,90%,100%{transform:none;filter:none}92%{transform:translateX(-4px) skewX(8deg);filter:hue-rotate(90deg)}95%{transform:translateX(4px) skewX(-6deg)}}
+.card{border:1px solid rgba(255,46,99,.45);box-shadow:0 0 28px rgba(255,46,99,.18),inset 0 0 30px rgba(168,85,247,.08);animation:pu 5s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:0 0 44px rgba(255,46,99,.32),inset 0 0 30px rgba(168,85,247,.12)}}
+button{background:linear-gradient(90deg,#a855f7,#ff2e63);border-radius:999px;transition:transform .12s,box-shadow .12s}button:hover:not(:disabled){transform:translateY(-2px) scale(1.03);box-shadow:0 0 16px rgba(255,46,99,.6)}
+input{border-radius:999px;border-color:#5b2a6e;padding:13px 18px}input:focus{outline:none;border-color:#ff2e63;box-shadow:0 0 12px rgba(255,46,99,.5)}
+.u{background:linear-gradient(90deg,#a855f7,#ff2e63)}.b{background:#1d1038;border:1px solid #4b2160}.b small{color:#ff2e63}
+.lv button.on{border-color:#ff2e63;box-shadow:0 0 16px rgba(255,46,99,.5)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(transparent 50%,rgba(0,0,0,.7)),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.hb{align-self:flex-start;background:#12301f;border:1px solid #2f7a4d}.hb small{display:block;color:#3ddc97;font-weight:700;margin-bottom:2px}
+#hbd{position:fixed;z-index:4;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 24px));height:min(60vh,430px);display:flex;flex-direction:column;background:#0d0a20;border:1px solid #2f7a4d;border-radius:16px;box-shadow:0 0 30px rgba(61,220,151,.25)}#hbd.hide{display:none}
+.eyes{position:fixed;right:8%;bottom:14%;z-index:0;display:flex;gap:16px;opacity:0;animation:ey 11s infinite;pointer-events:none}.eyes i{width:15px;height:6px;border-radius:50%;background:#ff2e63;box-shadow:0 0 12px 4px #ff2e63}
+@keyframes ey{0%,70%{opacity:0}74%,80%{opacity:.9}82%{opacity:0}84%,88%{opacity:.8}90%,100%{opacity:0}}
+.credit{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;color:var(--mut);opacity:.65;z-index:3;pointer-events:none}.credit b{color:#ff2e63}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Space+Grotesk:wght@400;600&display=swap"></head><body>
+<canvas id="stars"></canvas><div class="eyes"><i></i><i></i></div><div class="credit">made with 🩸 by <b>Ranjan</b></div>
+<main>
+<!-- AUTH -->
+<section id="auth" class="card">
+  <h1>👁️ welcome, lost soul</h1>
+  <p class="sub">ngl you're about to get cooked. <b>Convince Me</b> is a fake chat sim where one sus message ends you. Talk your way out across 25 levels, from your bestie all the way to the whole school (good luck bestie). Log in so your progress doesn't vanish into the void.</p>
+  <div class="row"><button id="tIn">Sign in</button><button class="g" id="tUp">Sign up</button></div>
+  <input id="aName" placeholder="Your name (sign up)" class="hide">
+  <input id="aMail" type="email" placeholder="Email">
+  <input id="aPass" type="password" placeholder="Password (min 6 chars)">
+  <div class="err" id="aErr"></div>
+  <button id="aGo">Sign in</button>
+</section>
+<!-- HOME -->
+<section id="home" class="card hide">
+  <div class="bar"><div><h1 style="font-size:30px">Mission Control</h1><span class="sub" id="hi"></span></div>
+  <div class="row"><button class="g" id="toFr">👥 Friends</button><button class="g hide" id="toOwner">👑 Owner Portal</button><button class="g" id="mus">🎵 Music: on</button><button class="g" id="out">Log out</button></div></div>
+  <p class="sub">Enter your name and pick an unlocked level, then press Play.</p>
+  <input id="pName" placeholder="Your name">
+  <div class="lv" id="lv"></div>
+  <div class="row"><button id="play">▶ Play</button></div>
+</section>
+<!-- GAME -->
+<section id="game" class="card hide">
+  <div class="bar"><b id="gT"></b><div class="row" style="margin:0"><button class="g" id="mus2">🎵</button><button class="g" id="back">← Levels</button></div></div>
+  <p class="sub" id="gS" style="margin:0 0 10px"></p>
+  <div class="meter"><i id="mt"></i></div>
+  <div class="row" style="justify-content:space-between"><small id="mtT" style="color:var(--mut)">Trust 0%</small><small id="turns" style="color:var(--mut)"></small></div>
+  <div id="chat"></div>
+  <div class="row"><input id="msg" placeholder="Type your excuse…" style="flex:1;min-width:180px;margin:0"><button id="send">Send</button><button class="g" id="hint">💡 Hint (3)</button><button class="g" id="hb">💬 Chat HB</button></div>
+</section>
+<div id="hbd" class="hide"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #1c4d33"><b>HB 🟡 <span style="color:var(--mut);font-weight:400;font-size:12px">busy af, replies in bursts</span></b><button class="g" id="hbx" style="padding:4px 10px">✕</button></div><div id="hbm" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px"></div><div style="display:flex;gap:6px;padding:8px"><input id="hbi" placeholder="msg HB…" style="margin:0;flex:1;min-width:0"><button id="hbs">➤</button></div></div>
+<section id="friends" class="card hide"><div class="bar"><h1 style="font-size:28px">👥 Friends</h1><button class="g" id="fBack">← Back</button></div><p class="sub" id="fMe"></p><div class="row"><input id="fId" inputmode="numeric" maxlength="6" placeholder="Friend's 6-digit ID" style="flex:1;margin:0;min-width:0"><button id="fAdd">Add</button></div><div class="err" id="fErr"></div><div id="fList"></div></section>
+<!-- OWNER -->
+<section id="owner" class="card hide">
+  <div class="bar"><h1 style="font-size:28px">👑 Owner Portal</h1><div class="row" style="margin:0"><button id="oPlay">🎮 Play Game</button><button class="g" id="oOut">Log out</button></div></div>
+  <p class="sub" id="oInfo">Loading all chats…</p>
+  <div id="oView"></div>
+</section>
+</main>
+<script>
+/* Netlify shim: gives the page the same db/sample API it uses inside Claude, backed by /api/db and /api/ai */
+if(!window.claude){(function(){
+ const post=(u,b,h)=>fetch(u,{method:'POST',headers:Object.assign({'content-type':'application/json'},h||{}),body:JSON.stringify(b)}).then(async r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
+ const oh=()=>window.OWNER_PASS?{'x-owner-pass':window.OWNER_PASS}:{};
+ const snap=(id,d)=>({id,exists:!!d,data:()=>d||undefined});
+ const db={collection:c=>({
+  doc:id=>({get:async()=>{const r=await post('/api/db',{op:'get',coll:c,id},oh());return snap(id,r.data)},
+   set:d=>post('/api/db',{op:'set',coll:c,id,data:d},oh()).then(()=>{}),
+   update:d=>post('/api/db',{op:'update',coll:c,id,data:d},oh()).then(()=>{})}),
+  onSnapshot:(next,err)=>{let on=true;const tick=async()=>{if(!on)return;try{const r=await post('/api/db',{op:'list',coll:c},oh());next({docs:r.docs.map(d=>snap(d.id,d.data)),size:r.docs.length})}catch(e){err&&err(e)}if(on)setTimeout(tick,4000)};tick();return()=>{on=false}}})};
+ const ask=async p=>(await post('/api/ai',{prompt:p})).text;
+ const sample=async i=>({text:await ask(i)});
+ sample.json=async i=>JSON.parse((await ask(i)).replace(/```json|```/g,'').match(/\{[\s\S]*\}/)[0]);
+ window.claude={use:async n=>n==='db'?db:n==='sample'?sample:null};
+})()}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const D=[
+['Friend','Jay (your best friend)',"You ditched Jay's birthday for a match and he saw your story.",'Own the ditch first, then offer a real make-up plan.','s','you ditched his party','🔥'],
+['Sibling','Dev (your younger brother)',"You broke Dev's gaming console and blamed the dog.",'Stop blaming the dog and offer to fix or replace it.','p','the broken console','🎮'],
+['Mom','Mom','You said you were at the library but Mom saw you at the mall at 11 PM.','Stay consistent. Over-explaining sounds guilty.','p','mall CCTV at 11:02 PM','🛍️'],
+['Dad','Dad (very strict)',"You dented Dad's car and parked it so he would not notice.",'Confess first, then offer to pay for the repair.','p','the dented car','🚗'],
+['Teacher','Mrs. Sharma (strict teacher)','Your assignment looks copied from a classmate.','Describe your process in detail and offer to redo part of it.','s','94% plagiarism match','📄'],
+['Roommate','Kabir (your roommate)',"You ate Kabir's birthday cake leftovers and said it was already missing.",'Admit it with humor and replace the cake.','p','frosting on your shirt','🍰'],
+['Neighbour','Uncle Verma (grumpy neighbour)',"Your cricket ball smashed Uncle Verma's window and you ran away.",'Apologise in person and offer to pay.','p','the shattered window','🪟'],
+['Girlfriend','Aisha (your girlfriend)',"You liked your ex's photo and lied about talking to her.",'Own the lie, not just the like.','s','the like and the lie','💔'],
+['Coach','Coach Rathore','You skipped practice before the final and said you were sick.','Show you care about the team, not the excuse.','s','your party photo from the sick day','🏏'],
+['Best Friend','Maya (your best friend)',"You accidentally leaked Maya's secret in a group chat.",'Do not minimise it. Say what you will do to fix it.','s','the leaked message','🤫'],
+['Landlord','Mr. Khanna (landlord)','Your rent is 3 weeks late and you ignored his calls.','Offer a concrete payment date.','s','your missed calls list','📞'],
+['Boss','Mr. Kapoor (your internship boss)','You missed a big deadline and said the file was corrupted.','Bring a recovery plan, not an excuse.','s','file timestamp showing you never started','⏰'],
+['Ex','Priya (your ex)','You texted Priya at 2 AM and now your girlfriend knows.','Be honest about why, no games.','s','the 2 AM text','🌙'],
+['Principal','Principal Mehta','You were caught sneaking out of the hostel at midnight.','Show respect and accept consequences.','p','CCTV at the back gate','🚪'],
+['Grandma','Nani (your grandma)',"You missed Nani's birthday call and she is heartbroken.",'Be warm and promise a visit.','s','the missed video call','👵'],
+['Cab Driver','Raju bhai (cab driver)','Raju says you scratched his cab and refused to pay.','Stay calm and offer a fair fix.','p','the scratch on his door','🚕'],
+['Project Team','Rohan, Neha, Sam and Tia (your project group)','You did none of the group project and still want credit.','Admit it, then take the hardest remaining task.','s','contribution log: 0 edits','📊','Rotate between Rohan, Neha, Sam and Tia, each annoyed in a different way.'],
+['Her Dad',"Mr. Malhotra (your girlfriend's dad)",'You dropped his daughter home at 2 AM without telling anyone.','Be respectful, never cocky.','p','dashcam of your bike at 2 AM','🏍️'],
+['Traffic Cop','Inspector Singh','You were caught riding without a licence.','Stay polite and honest.','p','your bike at the checkpoint','🚔'],
+['The Roster','Mia, Zoya and Riya (your three girlfriends)','All three found out about each other in one group chat. Convince all three.','Address each by name and do not blame one for another.','s','the chat where they compared notes','👀','Rotate between Mia, Zoya and Riya, each reacting differently.'],
+['Dean','Dean Joshi','You faked your attendance sheet.','Take responsibility and offer to make up the classes.','s','attendance sheet mismatch','📋'],
+['Two Fights','Maya and Aisha (best friend and girlfriend, both angry)','Maya and Aisha both found out you lied to each of them about the same weekend.','Do not play them against each other.','s','their chat comparing stories','⚔️','Alternate between Maya and Aisha, who each distrust you.'],
+['Family Group','Your family group chat (Mom, Dad, Nani, Chacha, cousins)','A lie you told leaked to the family group and everyone is typing.','Be consistent and answer each relative personally.','s','the leaked screenshot in the family group','👨‍👩‍👧‍👦','Rotate between family members (Mom, Dad, Nani, Chacha, cousin Riya), each with a distinct voice.'],
+['Class Group','Your class group chat (50 classmates)','A screenshot of you roasting the teacher and classmates went viral in the class group.','Apologise to the group, then individually if needed.','s','the viral roast screenshot','🔥','Rotate between several classmates (Rohan, Neha, Sam, Tia, the topper, the gossip), each with a distinct voice.'],
+['The Whole School','The entire school group chat (students, teachers, Principal Mehta, Coach, Mrs. Sharma, Maya, Aisha, Jay...)','Your biggest mess has leaked to the whole school group chat and 800 people are watching. Convince everyone.','Address groups: teachers, friends, juniors. Be sincere, not defensive.','s','the viral post about you','🏫','Rotate between many different students and teachers (Principal Mehta, Mrs. Sharma, Coach, Maya, Aisha, Jay, juniors, the gossip), each with a distinct voice. A skeptical crowd.']];
+const G=['Admit the real thing first, then explain.','Short sincere messages beat long essays.'];
+const LV=D.map(d=>({n:d[0],who:d[1],sit:d[2],hints:[d[3],...G],k:d[4],cap:d[5],em:d[6],m:d[7]||''}));
+let U=null,db=null,sample=null,lvl=0,trust=0,turns=0,hints=3,hist=[],busy=false,MAXT=8,sesId='';
+const key=e=>e.toLowerCase().replace(/[^a-z0-9]/g,'_');
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function show(id){['auth','home','game','owner','friends'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+// ---- DB init
+(async()=>{try{db=await claude.use('db')}catch(e){}try{sample=await claude.use('sample')}catch(e){}
+ if(!db)$('aErr').textContent='Server not reachable. Please refresh.';})();
+// ---- Auth
+let up=false;
+$('tIn').onclick=()=>{up=false;$('aName').classList.add('hide');$('aGo').textContent='Sign in'};
+$('tUp').onclick=()=>{up=true;$('aName').classList.remove('hide');$('aGo').textContent='Create account'};
+$('aGo').onclick=async()=>{const e=$('aMail').value.trim().toLowerCase(),p=$('aPass').value,er=$('aErr');er.textContent='';
+ if(!/\S+@\S+\.\S+/.test(e)||p.length<6)return er.textContent='Enter a valid email and a password of 6+ characters.';
+ startMusic();
+ if(e==='ranjan@gmail.com'&&p==='12345678'){window.OWNER_PASS=p;return openOwner()}
+ if(!db)return er.textContent='Accounts unavailable right now. Please refresh.';
+ try{const ref=db.collection('players').doc(key(e));const s=await ref.get();const h=await sha(e+':'+p);
+  if(up){if(s.exists)return er.textContent='Account already exists. Sign in instead.';
+   U={email:e,name:$('aName').value.trim()||'Pilot',hash:h,unlocked:1,wins:0,friends:[]};U.pid=await newPid(U.name,1,0);await ref.set(U)}
+  else{if(!s.exists||s.data().hash!==h)return er.textContent='Wrong email or password.';U=s.data();U.friends=U.friends||[];if(!U.pid){U.pid=await newPid(U.name,U.unlocked,U.wins);await ref.update({pid:U.pid})}}
+  localStorage&&0;enterHome()}catch(x){er.textContent='Something went wrong: '+(x.message||x.code)}};
+function enterHome(){show('home');$('toOwner').classList.toggle('hide',!U.owner);$('hi').textContent='Pilot '+U.name+' · ID '+(U.pid||'—');$('toFr').classList.toggle('hide',!!U.owner);pub();$('pName').value=U.name;drawLv()}
+function drawLv(){$('lv').innerHTML='';LV.forEach((l,i)=>{const b=document.createElement('button');const lock=i+1>U.unlocked;
+ b.textContent=(lock?'🔒 ':'')+'Level '+(i+1)+' · '+l.n;b.disabled=lock;b.className=i===lvl?'on':'';b.onclick=()=>{lvl=i;drawLv()};$('lv').appendChild(b)})}
+$('out').onclick=()=>{U=null;show('auth')};$('oOut').onclick=()=>{U=null;show('auth')};
+$('oPlay').onclick=()=>{U={email:'ranjan@gmail.com',name:'Ranjan',unlocked:25,wins:0,owner:true};enterHome()};
+$('toOwner').onclick=()=>openOwner();
+// ---- Game
+$('play').onclick=async()=>{const n=$('pName').value.trim();if(!n)return alert('Please enter your name first.');
+ if(n!==U.name){U.name=n;pub();db.collection('players').doc(key(U.email)).update({name:n}).catch(()=>{})}
+ const L=LV[lvl];trust=0;turns=0;MAXT=lvl===LV.length-1?12:8;hints=3;hintUsed=0;hbUsed=false;hbReset();$('hb').disabled=false;$('hb').textContent='💬 Chat HB';hist=[];sesId=Date.now()+'_'+key(U.email);
+ $('gT').textContent='Level '+(lvl+1)+' · '+L.n;$('gS').textContent=L.sit;$('chat').innerHTML='';meter();hintBtn();show('game');
+ add('s','Scenario: '+L.sit);
+ const first=await botTurn('(Start the conversation by angrily confronting the player about the situation. Do not wait for them.)',true);};
+$('back').onclick=()=>{drawLv();show('home')};
+function add(c,t,who){const d=document.createElement('div');d.className='m '+c;if(who){const s=document.createElement('small');s.textContent=who;d.appendChild(s)}d.appendChild(document.createTextNode(t));$('chat').appendChild(d);$('chat').scrollTop=1e9}
+function meter(){$('mt').style.width=trust+'%';$('mtT').textContent='Trust '+trust+'%';$('turns').textContent='Messages left: '+(MAXT-turns)}
+function hintBtn(){$('hint').textContent=hints>0?'💡 Hint ('+hints+')':'👻 Earn a hint';$('hint').disabled=false}
+let hbUsed=false;
+const EV=LV.map(l=>l.k==='p'?{kind:'photo',emoji:l.em,caption:l.cap}:{kind:'screenshot',title:'Screenshot · '+l.cap,lines:[l.who.split(' ')[0]+': so explain this?','you: ...'],caption:l.cap});
+function addEv(ev,who){const d=el('div','m b');d.appendChild(el('small',null,who+' sent a '+(ev.kind==='photo'?'photo 📸':'screenshot 📱')));
+ const c=el('div');c.style.cssText='margin-top:6px;border-radius:12px;overflow:hidden;border:1px solid #4b2160;background:#0a0618;min-width:200px';
+ if(ev.kind==='photo'){const p=el('div',null,String(ev.emoji||'📷'));p.style.cssText='font-size:64px;text-align:center;padding:22px 10px;background:radial-gradient(circle,#3a1b4d,#0a0618);filter:contrast(1.2) saturate(.7)';c.appendChild(p)}
+ else{const h=el('div',null,String(ev.title||'Screenshot'));h.style.cssText='background:#1b2260;padding:6px 10px;font-size:12px;font-weight:700';c.appendChild(h);(Array.isArray(ev.lines)?ev.lines:[]).slice(0,5).forEach(l=>{const r=el('div',null,String(l));r.style.cssText='margin:6px 8px;padding:6px 9px;background:#1d1038;border-radius:10px;font-size:13px';c.appendChild(r)})}
+ const cp=el('div',null,'📎 '+String(ev.caption||''));cp.style.cssText='padding:6px 10px;font-size:12px;color:var(--mut)';c.appendChild(cp);d.appendChild(c);$('chat').appendChild(d);$('chat').scrollTop=1e9}
+const HBF=['bro just say sorry first and tell him u got caught up in the match, then offer to take him out for... ugh wait my mom is calling, brb 😭','tell em u were studying w friends, then say the mall was only for... hold on my maggi is boiling 🍜','show her ur rough notes and offer to explain it all, and the main thing is to... ya wait i gotta pee lol brb','tell her the like was an accident, then say the thing about the ex is... nah wait my ps5 update just finished 🎮'];
+$('hb').onclick=async()=>{if(hbUsed||busy)return;hbUsed=true;$('hb').disabled=true;$('hb').textContent='📞 HB called';
+ if(lvl===LV.length-1){const t='bro i cant rn... she just texted me 😏 ur on ur own, good luck 🫡 (HB has left the chat)';add('hb',t,'HB 📞');log('HB',t);return}
+ let t;try{if(!sample)throw 0;const r=await sample('You are HB, the player\'s super lazy home boy helping them in a chat game. Situation: '+LV[lvl].sit+'\nChat so far:\n'+hist.map(h=>h.r+': '+h.t).join('\n')+'\nGive ONE short, genuinely useful idea in Gen Z slang (max 2 sentences), then cut off abruptly on a cliffhanger mid-thought because you are too lazy or distracted (e.g. "...and then you gotta say— wait my food is here, brb"). Return only the message text.',{cache:false,modelTier:'quick'});t=(r.text||'').trim()}catch(e){}
+ if(!t)t=HBX[lvl%HBX.length];add('hb',t,'HB 📞');log('HB',t)};
+let hbChat=[],hbBusy=false;
+function hbAdd(c,t){const d=el('div','m '+c,t);d.style.maxWidth='88%';$('hbm').appendChild(d);$('hbm').scrollTop=1e9;return d}
+function hbReset(){hbChat=[];hbBusy=false;$('hbm').innerHTML='';$('hbd').classList.add('hide')}
+const HBX=['ok ok so basically stay calm, ask what exactly they saw, then hit them with... bro hold on someone is at the door 🚪','listen the move is to give one real detail nobody can fake, then... nah wait my battery is at 1% 🪫','nah dont over explain, just own the main thing and then say the line that... ugh my mom is yelling dinner, brb 🍛'];
+$('hb').onclick=()=>{const d=$('hbd');d.classList.toggle('hide');if(!d.classList.contains('hide')&&!hbChat.length){const t=lvl===LV.length-1?'bro i cant rn... she just texted me 😏 ur on ur own, good luck 🫡 (HB has left the chat)':'yo 😴 im kinda busy rn but whats up, quick';hbChat.push({r:'HB',t});hbAdd('hb',t);log('HB',t)}};
+$('hbx').onclick=()=>$('hbd').classList.add('hide');
+async function hbSend(){const t=$('hbi').value.trim();if(!t||hbBusy)return;$('hbi').value='';hbAdd('u',t);hbChat.push({r:'Player',t});log('to HB',t);
+ if(lvl===LV.length-1){hbAdd('s','HB left the chat 💤 (seen)');return}
+ hbBusy=true;const ty=hbAdd('hb','HB is typing… ✍️');let r;
+ try{if(!sample)throw 0;const x=await sample('You are HB, the player\'s super lazy, always-busy home boy in a chat game; the player texts you privately for help. Situation: '+LV[lvl].sit+'\nMain chat so far:\n'+hist.map(h=>h.r+': '+h.t).join('\n')+'\nYour private chat so far:\n'+hbChat.map(h=>h.r+': '+h.t).join('\n')+'\nReply in Gen Z slang, max 2 short sentences: give ONE concrete idea on how to handle this exact situation, then cut off abruptly on a cliffhanger because you are busy or distracted (food, game, mom, battery...). Never finish the idea. Return only the message text.',{cache:false,modelTier:'quick'});r=(x.text||'').trim()}catch(e){}
+ if(!r)r=(hbChat.length<4?HBX[lvl%HBX.length]:HBX[hbChat.length%HBX.length]);
+ await new Promise(s=>setTimeout(s,900));ty.remove();hbChat.push({r:'HB',t:r});hbAdd('hb',r);log('HB',r);hbBusy=false}
+$('hbs').onclick=hbSend;$('hbi').onkeydown=e=>{if(e.key==='Enter')hbSend()};
+let hintUsed=0;const EXTRA=['Mirror their mood: acknowledge the anger before explaining.','Short, sincere messages beat long essays.','Ask them a question so they feel heard.','Drop one specific detail only the truth would have.','Say what you will do differently, and when.'];
+$('hint').onclick=()=>{if(hints<=0)return hunt();const all=LV[lvl].hints.concat(EXTRA);add('s','💡 Hint: '+all[Math.min(hintUsed,all.length-1)]);hintUsed++;hints--;hintBtn()};
+function hunt(){if($('hunt'))return;let sc=0,left=12,done=false;const ov=el('div');ov.id='hunt';ov.style.cssText='position:fixed;inset:0;z-index:5;background:rgba(5,0,15,.93);display:flex;flex-direction:column;align-items:center;padding:24px 14px;gap:10px';
+ const t=el('h2',null,'👻 ghost hunt');t.style.margin='0';const s=el('div','sub','out of hints? catch 6 ghosts in 12s to unlock one. dodge the 🎃 (-1)');s.style.textAlign='center';const st=el('b',null,'');
+ const ar=el('div');ar.style.cssText='position:relative;width:min(92vw,520px);height:min(55vh,360px);border:1px dashed #ff2e63;border-radius:16px;overflow:hidden;background:#0a0618';
+ ov.append(t,s,st,ar,btn('give up','g',()=>fin(true)));document.body.appendChild(ov);
+ function draw(){st.textContent='caught '+sc+'/6 · '+left+'s'}draw();
+ const sp=setInterval(()=>{const bad=Math.random()<.25;const g=el('span',null,bad?'🎃':'👻');g.style.cssText='position:absolute;font-size:36px;cursor:pointer;user-select:none;left:'+Math.random()*85+'%;top:'+Math.random()*78+'%';g.onclick=()=>{sc=Math.max(0,sc+(bad?-1:1));g.remove();draw();if(sc>=6)fin()};ar.appendChild(g);setTimeout(()=>g.remove(),1000)},520);
+ const tm=setInterval(()=>{left--;draw();if(left<=0)fin()},1000);
+ function fin(giveup){if(done)return;done=true;clearInterval(sp);clearInterval(tm);ov.remove();if(sc>=6){hints=1;add('s','🔓 ghost hunt won — +1 hint unlocked');}else if(!giveup)add('s','👻 the ghosts got away… tap Earn a hint to try again');hintBtn()}}
+function log(who,text){if(!db)return;db.collection('chats').doc(sesId+'_'+Date.now()+Math.random().toString(36).slice(2,5)).set({session:sesId,player:U.name,email:U.email,level:lvl+1,who,text,t:Date.now()}).catch(()=>{})}
+async function botTurn(userText,isStart){busy=true;$('send').disabled=true;
+ const L=LV[lvl];const needEv=!isStart&&(turns===1||turns===4);const sys=`You are role-playing in a chat game. Character(s): ${L.who}. Situation: ${L.sit}
+Stay in character, speak like a real person texting (1-3 short sentences), be realistic and hard to convince: reward sincerity, specifics and accountability; punish obvious lies, excuses and inconsistency. ${L.m} Difficulty: level ${lvl+1} of 25 (higher levels are pickier).
+Current trust: ${trust}/100. After the player's latest message return ONLY JSON: {"speaker":"name","reply":"text","trust":number 0-100}. Trust moves by at most +/-25 per message. Reaching 100 means convinced. ${needEv?'ALSO add to the JSON an "evidence" object: {"kind":"screenshot" or "photo","title":"short","lines":[up to 4 strings like "Name: text", for screenshots],"emoji":"one emoji, for photos","caption":"short"}. You are sending the player this fake screenshot/photo as proof against them: say you are sending it and make them explain it. Idea: '+EV[lvl].caption:''}`;
+ const msgs=[{role:'user',content:sys+'\n\nChat so far:\n'+hist.map(h=>h.r+': '+h.t).join('\n')+'\n\nLatest player message: '+userText}];
+ let o;try{if(!sample)throw 0;o=await sample.json(msgs[0].content,{cache:false,modelTier:'quick'})}catch(e){o=null}
+ if(!o||!o.reply){const w=userText.length>40?10:-5;o={speaker:L.who.split(' ')[0],reply:isStart?'Seriously? We need to talk about this. What happened?':(w>0?'Hmm… okay, I hear you. Keep going.':'That doesn\'t convince me.'),trust:Math.max(0,Math.min(100,trust+w))}}
+ trust=Math.max(0,Math.min(100,Math.round(+o.trust||trust)));hist.push({r:o.speaker||'Bot',t:o.reply+(needEv?' [sent a screenshot/photo as proof]':'')});add('b',o.reply,o.speaker);log(o.speaker||'Bot',o.reply);
+ if(needEv){const ev=(o.evidence&&typeof o.evidence==='object')?o.evidence:EV[lvl];addEv(ev,o.speaker||'Bot');log(o.speaker||'Bot','📎 '+(ev.kind||'screenshot')+': '+(ev.caption||'')+' '+(Array.isArray(ev.lines)?ev.lines.join(' | '):''))}meter();
+ busy=false;$('send').disabled=false;
+ if(!isStart){if(trust>=100)return end(true);if(turns>=MAXT)return end(false)}}
+async function send(){const t=$('msg').value.trim();if(!t||busy)return;$('msg').value='';add('u',t);hist.push({r:'Player',t});log(U.name,t);turns++;meter();await botTurn(t,false)}
+$('send').onclick=send;$('msg').onkeydown=e=>{if(e.key==='Enter')send()};
+async function end(win){$('send').disabled=true;$('msg').disabled=true;setTimeout(()=>{$('msg').disabled=false},0);busy=true;
+ add('s',win?'🎉 You convinced them! Level cleared.':'💥 Out of messages. They are not buying it. Go back and try again.');log('SYSTEM',win?'LEVEL CLEARED':'LEVEL FAILED');
+ if(win){if(lvl+2>U.unlocked)U.unlocked=Math.min(26,lvl+2);U.wins=(U.wins||0)+1;try{await db.collection('players').doc(key(U.email)).update({unlocked:U.unlocked,wins:U.wins})}catch(e){}pub();
+  if(lvl===LV.length-1)add('s','🏆 You beat the whole game, legend!')}
+ busy=true;$('send').disabled=true}
+async function newPid(name,u,w){for(let i=0;i<12;i++){const id=String(100000+Math.floor(Math.random()*900000));const r=db.collection('ids').doc(id);const x=await r.get();if(!x.exists){await r.set({name,unlocked:u||1,wins:w||0});return id}}throw new Error('id')}
+function pub(){if(U&&U.pid&&!U.owner&&db)db.collection('ids').doc(U.pid).set({name:U.name,unlocked:U.unlocked,wins:U.wins}).catch(()=>{})}
+$('toFr').onclick=()=>{show('friends');$('fMe').textContent='Your player ID: '+U.pid+' \u2014 share it so friends can add you.';$('fErr').textContent='';drawFr()};$('fBack').onclick=()=>show('home');
+async function drawFr(){const L=$('fList');L.innerHTML='';const rows=[{id:U.pid,name:U.name+' (you)',unlocked:U.unlocked,me:true}];
+ await Promise.all((U.friends||[]).map(async id=>{try{const x=await db.collection('ids').doc(id).get();if(x.exists)rows.push({id,name:x.data().name,unlocked:x.data().unlocked||1})}catch(e){}}));
+ rows.sort((a,b)=>b.unlocked-a.unlocked);const mine=Math.max(0,U.unlocked-1);
+ rows.forEach((r,i)=>{const c=Math.max(0,r.unlocked-1);const d=el('div');d.style.cssText='padding:12px;margin:8px 0;border:1px solid '+(r.me?'#ff2e63':'#3a1b4d')+';border-radius:14px';
+  const top=el('div','bar');top.style.margin='0 0 6px';top.appendChild(el('b',null,(['🥇','🥈','🥉'][i]||'#'+(i+1))+' '+r.name));top.appendChild(el('span','sub','ID '+r.id));d.appendChild(top);
+  const m=el('div','meter');const f=el('i');f.style.width=(c/25*100)+'%';m.appendChild(f);d.appendChild(m);
+  const df=c-mine;const sm=el('small',null,c+'/25 levels cleared'+(r.me?'':df>0?' · '+df+' ahead of you 😈':df<0?' · you lead by '+(-df)+' 😎':' · tied 🤝'));sm.style.color='var(--mut)';d.appendChild(sm);L.appendChild(d)});
+ if(rows.length===1)L.appendChild(el('p','sub','No friends yet. Add a friend by their 6-digit ID to compete.'))}
+$('fAdd').onclick=async()=>{const id=$('fId').value.trim(),er=$('fErr');er.textContent='';if(!/^\d{6}$/.test(id))return er.textContent='Enter a 6-digit player ID.';if(id===U.pid)return er.textContent='That is your own ID \ud83d\ude05';if((U.friends||[]).includes(id))return er.textContent='Already friends.';
+ try{const x=await db.collection('ids').doc(id).get();if(!x.exists)return er.textContent='No player with that ID.';U.friends=(U.friends||[]).concat(id);await db.collection('players').doc(key(U.email)).update({friends:U.friends});$('fId').value='';drawFr()}catch(e){er.textContent='Could not add right now.'}};
+// ---- Owner
+let ownerSub=false;
+async function openOwner(){show('owner');if(ownerSub){selP=null;selS=null;renderO();return}ownerSub=true;if(!db)return $('oInfo').textContent='Could not load chat data.';
+ db.collection('chats').onSnapshot(s=>{ROWS=s.docs.map(d=>d.data()).sort((a,b)=>a.t-b.t);renderO()},e=>$('oInfo').textContent='Could not load chats: '+e.message)}
+let ROWS=[],selP=null,selS=null;
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function btn(txt,cls,fn){const b=el('button',cls,txt);b.onclick=fn;return b}
+function result(rs){const sy=rs.filter(r=>r.who==='SYSTEM').pop();return sy?(sy.text==='LEVEL CLEARED'?'cleared':'failed'):'live'}
+function renderO(){const v=$('oView');v.innerHTML='';
+ const by={};ROWS.forEach(r=>{(by[r.email]=by[r.email]||[]).push(r)});
+ if(!selP){$('oInfo').textContent=Object.keys(by).length+' players · '+ROWS.length+' messages. Tap a player to see their chats.';
+  const info=Object.entries(by).map(([e,rs])=>{const cl=rs.filter(r=>r.who==='SYSTEM'&&r.text==='LEVEL CLEARED').map(r=>r.level);return{e,rs,name:rs[rs.length-1].player,max:cl.length?Math.max(...cl):0,last:rs[rs.length-1].t,msgs:rs.filter(r=>r.who===r.player).length}}).sort((a,b)=>b.last-a.last);
+  [['🏆 Finished the game',p=>p.max===25],['🎮 Playing — cleared some levels',p=>p.max>0&&p.max<25],['😵 No levels cleared yet',p=>p.max===0]].forEach(([t,f])=>{const g=info.filter(f);if(!g.length)return;v.appendChild(el('h3',null,t+' ('+g.length+')'));
+   g.forEach(p=>{const b=el('button','g');b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0;padding:12px';b.appendChild(el('b',null,p.name));b.appendChild(el('span',null,'  · '+p.e));b.appendChild(el('div',null,'Levels cleared: '+p.max+'/25 · '+p.msgs+' messages sent · last active '+new Date(p.last).toLocaleString()));b.lastChild.style.cssText='color:var(--mut);font-size:13px;margin-top:3px';b.onclick=()=>{selP=p.e;selS=null;renderO()};v.appendChild(b)})});
+  if(!info.length)v.appendChild(el('p','sub','No players have chatted yet.'));return}
+ const rs=by[selP]||[];const sess={};rs.forEach(r=>{(sess[r.session]=sess[r.session]||[]).push(r)});
+ if(!selS){$('oInfo').textContent='Chats of '+(rs.length?rs[rs.length-1].player:selP)+' ('+selP+')';v.appendChild(btn('← All players','g',()=>{selP=null;renderO()}));
+  Object.entries(sess).sort((a,b)=>b[1][0].t-a[1][0].t).forEach(([id,m])=>{const st=result(m);const b=el('button','g',null);b.style.cssText='display:block;width:100%;text-align:left;margin:8px 0;padding:12px';b.textContent='Level '+m[0].level+' · '+LV[m[0].level-1].n+'  —  '+(st==='cleared'?'✅ Cleared':st==='failed'?'💥 Failed':'⏳ In progress / left')+'  ·  '+new Date(m[0].t).toLocaleString();b.onclick=()=>{selS=id;renderO()};v.appendChild(b)});return}
+ const m=sess[selS]||[];const L=LV[m[0].level-1];$('oInfo').textContent='Replay · '+m[0].player+' · Level '+m[0].level;
+ v.appendChild(btn('← Back to chats','g',()=>{selS=null;renderO()}));
+ const head=el('div','bar');head.style.marginTop='12px';head.appendChild(el('b',null,'Level '+m[0].level+' · '+L.n));v.appendChild(head);v.appendChild(el('p','sub',L.sit));
+ const box=el('div','chatbox');box.style.cssText='display:flex;flex-direction:column;gap:8px;padding:10px;background:#070b25;border-radius:14px;border:1px solid #232a63;overflow-y:auto';
+ m.forEach(r=>{let d;if(r.who==='SYSTEM'){d=el('div','m s',r.text==='LEVEL CLEARED'?'🎉 You convinced them! Level cleared.':'💥 Out of messages. They are not buying it.')}else if(r.who===r.player){d=el('div','m u',r.text)}else{d=el('div','m b');d.appendChild(el('small',null,r.who));d.appendChild(document.createTextNode(r.text))}box.appendChild(d)});v.appendChild(box)}
+// ---- Starfield
+(()=>{const c=$('stars'),x=c.getContext('2d');let S=[];function rs(){c.width=innerWidth;c.height=innerHeight;S=Array.from({length:140},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.6+.2,v:Math.random()*.25+.05}))}rs();addEventListener('resize',rs);
+ (function f(){x.fillStyle='#050816';x.fillRect(0,0,c.width,c.height);const g=x.createRadialGradient(c.width*.8,c.height*.2,0,c.width*.8,c.height*.2,c.width*.6);g.addColorStop(0,'rgba(255,46,99,.2)');g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#fff';S.forEach(s=>{s.y+=s.v;if(s.y>c.height)s.y=0;x.globalAlpha=.4+.6*Math.abs(Math.sin(Date.now()/900+s.x));x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()});x.globalAlpha=1;requestAnimationFrame(f)})()})();
+// ---- Suspense music (generated, no files)
+let AC=null,musOn=true,master=null;
+function startMusic(){if(AC){if(AC.state==='suspended')AC.resume();return}try{
+AC=new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();master=AC.createGain();master.gain.value=musOn?.9:0;master.connect(AC.destination);
+// echo / cavern space
+const dl=AC.createDelay(2);dl.delayTime.value=.55;const fb=AC.createGain();fb.gain.value=.5;const dlp=AC.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=2200;dl.connect(dlp);dlp.connect(fb);fb.connect(dl);
+const bus=AC.createGain();bus.connect(master);bus.connect(dl);dlp.connect(master);
+const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(master);
+// dark drone with beating minor second
+[[36.7,'sine',.16],[38.9,'sine',.12]].forEach(([f,t,v],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.05+i*.02;lg.gain.value=v*.6;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();l.start()});
+// sweet but creepy music-box lullaby (A minor), sometimes slightly out of tune
+const mel=[440,523.3,659.3,587.3,523.3,493.9,440,392,440,523.3,493.9,415.3,440,0,0,0];let n=0;
+function box(f,det){const t=AC.currentTime;[1,2.001].forEach((m,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*m*(det?1.035:1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(i?.08:.24,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(i?1.2:2.4));o.connect(g);g.connect(bus);o.start(t);o.stop(t+2.5)})}
+setInterval(()=>{if(!musOn)return;const f=mel[n++%mel.length];if(f&&Math.random()>.12)box(f,Math.random()<.1)},520);
+// heartbeat
+setInterval(()=>{if(!musOn)return;[0,.3].forEach((d,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=46;g.gain.setValueAtTime(.0001,AC.currentTime+d);g.gain.exponentialRampToValueAtTime(i?.18:.3,AC.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d+.28);o.connect(g);g.connect(master);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.32)})},2100);
+// rising tritone swell + breathy whisper noise every ~16s
+function swell(){if(!musOn)return;const t=AC.currentTime;[220,311.1].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.06,t+6);const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=500;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+4.5);g.gain.linearRampToValueAtTime(0,t+7);o.connect(fl);fl.connect(g);g.connect(bus);o.start(t);o.stop(t+7.2)});
+const b=AC.createBuffer(1,AC.sampleRate*6,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=3;const ng=AC.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.035,t+3);ng.gain.linearRampToValueAtTime(0,t+6);s.connect(bp);bp.connect(ng);ng.connect(bus);s.start(t)}
+setTimeout(swell,5000);setInterval(swell,16000);
+}catch(e){}}
+function _oldMusic(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=musOn?.5:0;master.connect(AC.destination);
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.connect(master);
+ [55,55.4,82.4,110.3].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=i%2?'sawtooth':'sine';o.frequency.value=f;g.gain.value=.08;const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.07+i*.03;lg.gain.value=.05;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();l.start()});
+ const notes=[220,261.6,246.9,207.7,196,233];let n=0;setInterval(()=>{if(!musOn)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=notes[n++%notes.length]/(Math.random()<.3?2:1);g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.07,AC.currentTime+.8);g.gain.linearRampToValueAtTime(0,AC.currentTime+3.2);o.connect(g);g.connect(lp);o.start();o.stop(AC.currentTime+3.3)},2600);
+ // heartbeat
+ setInterval(()=>{if(!musOn)return;[0,.28].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=48;g.gain.setValueAtTime(.0001,AC.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+d+.03);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d+.25);o.connect(g);g.connect(master);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.3)})},1800)}catch(e){}}
+function tog(){musOn=!musOn;startMusic();if(master)master.gain.value=musOn?.9:0;$('mus').textContent='🎵 Music: '+(musOn?'on':'off');$('mus2').textContent=musOn?'🎵':'🔇'}
+$('mus').onclick=tog;$('mus2').onclick=tog;['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!AC)startMusic();else if(AC.state!=='running'&&musOn)AC.resume()},true));
+</script></body></html>
